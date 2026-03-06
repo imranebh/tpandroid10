@@ -4,6 +4,7 @@
 
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <queries>
@@ -36,6 +37,44 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".SecondActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ResultActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CustomSmsActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.example.tp_camera.ACTION_CUSTOM_SMS" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="smsto" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".Chap3Activity"
+            android:exported="false" />
+        <activity
+            android:name=".Chap4Activity"
+            android:exported="false" />
+
+        <receiver
+            android:name=".BonjourReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.tp_camera.BONJOUR" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".SmsReceivedReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

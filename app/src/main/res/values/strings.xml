@@ -1,3 +1,78 @@
 <resources>
     <string name="app_name">tp-camera</string>
+    <string name="hello">Hello from resources</string>
+    <string name="hello_button">Tap me</string>
+    <string name="dynamic_label">Added in code via addView()</string>
+    <string name="show_alert_dialog">Show AlertDialog</string>
+    <string name="show_list_dialog">Show List Dialog</string>
+    <string name="dialog_title">Confirm action</string>
+    <string name="dialog_message">Choose a button to respond.</string>
+    <string name="dialog_positive">OK</string>
+    <string name="dialog_negative">Close activity</string>
+    <string name="dialog_neutral">Later</string>
+    <string name="list_dialog_title">Pick an item</string>
+    <string name="date_picker_label">DatePicker value:</string>
+    <string name="time_picker_label">TimePicker (24h):</string>
+    <string name="date_dialog_hint">Date from dialog</string>
+    <string name="open_date_dialog">Open DatePickerDialog</string>
+    <string name="progress_inc">+10</string>
+    <string name="progress_dec">-10</string>
+    <string name="seek_bar_label">SeekBar progress:</string>
+    <string name="rating_label">RatingBar value:</string>
+    <string name="chap4_list_activity_title">ListActivity + ArrayAdapter (first names)</string>
+    <string name="chap4_classic_list_title">Classic ListView + findViewById + custom row</string>
+    <string name="chap4_entries_list_title">ListView filled with android:entries</string>
+    <string name="chap4_grid_title">GridView (2 columns, multi-choice)</string>
+    <string name="chap4_contacts_title">SimpleAdapter (name + phone)</string>
+    <string name="chap4_contact_icon">Contact icon</string>
+    <string name="hint_name">Name (primitive extra)</string>
+    <string name="hint_age">Age (primitive extra)</string>
+    <string name="btn_send_primitives">Send primitives to SecondActivity</string>
+    <string name="btn_send_array">Send String[] extra</string>
+    <string name="btn_send_parcelable">Send Parcelable Contact</string>
+    <string name="hint_value_a">Value A (for result)</string>
+    <string name="hint_value_b">Value B (for result)</string>
+    <string name="btn_start_for_result">startActivityForResult demo</string>
+    <string name="result_placeholder">Result from second activity appears here</string>
+    <string name="result_sum_template">Returned sum: %1$d</string>
+    <string name="result_values_template">a=%1$d, b=%2$d, computed sum=%3$d</string>
+    <string name="btn_return_result">Return result</string>
+    <string name="hint_url">URL to open</string>
+    <string name="btn_open_web">Open URL with ACTION_VIEW</string>
+    <string name="hint_sms_number">SMS number</string>
+    <string name="hint_sms_body">SMS body</string>
+    <string name="btn_compose_sms">Compose SMS (ACTION_SENDTO)</string>
+    <string name="btn_custom_sms">Launch custom SMS action</string>
+    <string name="btn_send_bonjour">Send custom \"bonjour\" broadcast</string>
+    <string-array name="dialog_items">
+        <item>Alpha</item>
+        <item>Bravo</item>
+        <item>Charlie</item>
+    </string-array>
+    <string-array name="first_names">
+        <item>Alice</item>
+        <item>Bob</item>
+        <item>Carol</item>
+        <item>David</item>
+    </string-array>
+    <string-array name="classic_names">
+        <item>Eve</item>
+        <item>Frank</item>
+        <item>Grace</item>
+        <item>Heidi</item>
+    </string-array>
+    <string-array name="entries_names">
+        <item>Ivy</item>
+        <item>Jack</item>
+        <item>Karen</item>
+        <item>Liam</item>
+    </string-array>
+    <string-array name="grid_names">
+        <item>Mona</item>
+        <item>Noah</item>
+        <item>Olivia</item>
+        <item>Paul</item>
+        <item>Quinn</item>
+        <item>Rita</item>
+    </string-array>
 </resources>

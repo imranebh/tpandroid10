@@ -1,267 +1,133 @@
 package com.example.tp_camera;
 
-import android.Manifest;
-import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.hardware.camera2.CameraAccessException;
-import android.hardware.camera2.CameraManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
-import android.provider.MediaStore;
-import android.media.MediaRecorder;
 import android.widget.Button;
-import android.widget.ImageView;
+import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
-import androidx.core.content.FileProvider;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-import java.io.File;
-import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
+    private static final int REQUEST_SUM = 1001;
+    public static final String ACTION_CUSTOM_SMS = "com.example.tp_camera.ACTION_CUSTOM_SMS";
+    public static final String ACTION_BONJOUR = "com.example.tp_camera.BONJOUR";
 
-    private TextView cameraInfoTextView;
-    private Button btnOpenCamera;
-    private Button btnRecordAudio;
-    private Button btnRecordVideo;
-    private ImageView imageView;
-    private String currentPhotoPath;
-    private String currentAudioPath;
-    private String currentVideoPath;
-    private MediaRecorder audioRecorder;
-    private boolean isRecordingAudio = false;
-
-    private final ActivityResultLauncher<String> requestPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
-                if (isGranted) {
-                    dispatchTakePictureIntent();
-                } else {
-                    Toast.makeText(this, "Camera permission denied", Toast.LENGTH_SHORT).show();
-                }
-            });
-
-    private final ActivityResultLauncher<String> requestAudioPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
-                if (isGranted) {
-                    startAudioRecording();
-                } else {
-                    Toast.makeText(this, "Audio permission denied", Toast.LENGTH_SHORT).show();
-                }
-            });
-
-    private final ActivityResultLauncher<Intent> takePictureLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK) {
-                    File f = new File(currentPhotoPath);
-                    imageView.setImageURI(Uri.fromFile(f));
-                    Toast.makeText(this, "Photo saved to: " + currentPhotoPath, Toast.LENGTH_LONG).show();
-                }
-            });
-
-    private final ActivityResultLauncher<Intent> takeVideoLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK) {
-                    Toast.makeText(this, "Video saved to: " + currentVideoPath, Toast.LENGTH_LONG).show();
-                } else {
-                    currentVideoPath = null;
-                }
-            });
+    private EditText inputName;
+    private EditText inputAge;
+    private EditText inputA;
+    private EditText inputB;
+    private EditText inputUrl;
+    private EditText inputSmsNumber;
+    private EditText inputSmsBody;
+    private TextView resultText;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
 
-        cameraInfoTextView = findViewById(R.id.camera_info_textview);
-        btnOpenCamera = findViewById(R.id.btn_open_camera);
-        btnRecordAudio = findViewById(R.id.btn_record_audio);
-        btnRecordVideo = findViewById(R.id.btn_record_video);
-        imageView = findViewById(R.id.imageView);
+        inputName = findViewById(R.id.input_name);
+        inputAge = findViewById(R.id.input_age);
+        inputA = findViewById(R.id.input_a);
+        inputB = findViewById(R.id.input_b);
+        inputUrl = findViewById(R.id.input_url);
+        inputSmsNumber = findViewById(R.id.input_sms_number);
+        inputSmsBody = findViewById(R.id.input_sms_body);
+        resultText = findViewById(R.id.result_text);
 
-        checkCameraCount();
+        Button sendPrimitives = findViewById(R.id.btn_send_primitives);
+        Button sendArray = findViewById(R.id.btn_send_array);
+        Button sendParcelable = findViewById(R.id.btn_send_parcelable);
+        Button startForResult = findViewById(R.id.btn_start_for_result);
+        Button openWeb = findViewById(R.id.btn_open_web);
+        Button composeSms = findViewById(R.id.btn_compose_sms);
+        Button customSms = findViewById(R.id.btn_custom_sms);
+        Button sendBonjour = findViewById(R.id.btn_send_bonjour);
 
-        btnOpenCamera.setOnClickListener(v -> {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-                    == PackageManager.PERMISSION_GRANTED) {
-                dispatchTakePictureIntent();
-            } else {
-                requestPermissionLauncher.launch(Manifest.permission.CAMERA);
-            }
-        });
+        sendPrimitives.setOnClickListener(v -> openSecondWithPrimitives());
+        sendArray.setOnClickListener(v -> openSecondWithArray());
+        sendParcelable.setOnClickListener(v -> openSecondWithParcelable());
+        startForResult.setOnClickListener(v -> launchResultActivity());
+        openWeb.setOnClickListener(v -> openWebsite());
+        composeSms.setOnClickListener(v -> composeSmsIntent());
+        customSms.setOnClickListener(v -> sendCustomSmsIntent());
+        sendBonjour.setOnClickListener(v -> sendBroadcast(new Intent(ACTION_BONJOUR).setClass(this, BonjourReceiver.class)));
+    }
 
-        btnRecordAudio.setOnClickListener(v -> {
-            if (isRecordingAudio) {
-                stopAudioRecording();
-                return;
-            }
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-                    == PackageManager.PERMISSION_GRANTED) {
-                startAudioRecording();
-            } else {
-                requestAudioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
-            }
-        });
+    private void openSecondWithPrimitives() {
+        Intent intent = new Intent(this, SecondActivity.class);
+        intent.putExtra("mode", "primitives");
+        intent.putExtra("name", inputName.getText().toString().trim());
+        intent.putExtra("age", parseInt(inputAge.getText().toString(), 0));
+        intent.putExtra("isStudent", true);
+        intent.putExtra("height", 1.75d);
+        startActivity(intent);
+    }
 
-        btnRecordVideo.setOnClickListener(v -> dispatchRecordVideoIntent());
+    private void openSecondWithArray() {
+        Intent intent = new Intent(this, SecondActivity.class);
+        intent.putExtra("mode", "array");
+        intent.putExtra("names", new String[]{"Alice", "Bob", "Charlie", "Diana"});
+        startActivity(intent);
+    }
+
+    private void openSecondWithParcelable() {
+        Intent intent = new Intent(this, SecondActivity.class);
+        intent.putExtra("mode", "parcelable");
+        intent.putExtra("contact", new Contact("Bill Gates", "+1 555-0100"));
+        startActivity(intent);
+    }
+
+    private void launchResultActivity() {
+        Intent intent = new Intent(this, ResultActivity.class);
+        intent.putExtra("a", parseInt(inputA.getText().toString(), 0));
+        intent.putExtra("b", parseInt(inputB.getText().toString(), 0));
+        startActivityForResult(intent, REQUEST_SUM);
+    }
+
+    private void openWebsite() {
+        String url = inputUrl.getText().toString().trim();
+        if (url.isEmpty()) {
+            url = "https://developer.android.com";
+        }
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        startActivity(intent);
+    }
+
+    private void composeSmsIntent() {
+        String number = inputSmsNumber.getText().toString().trim();
+        String body = inputSmsBody.getText().toString().trim();
+        Intent intent = new Intent(Intent.ACTION_SENDTO);
+        intent.setData(Uri.parse("smsto:" + number));
+        intent.putExtra("sms_body", body);
+        startActivity(intent);
+    }
+
+    private void sendCustomSmsIntent() {
+        String number = inputSmsNumber.getText().toString().trim();
+        String body = inputSmsBody.getText().toString().trim();
+        Intent intent = new Intent(ACTION_CUSTOM_SMS);
+        intent.setData(Uri.parse("smsto:" + number));
+        intent.putExtra("sms_body", body);
+        startActivity(intent);
+    }
+
+    private int parseInt(String value, int fallback) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     @Override
-    protected void onStop() {
-        super.onStop();
-        if (isRecordingAudio) {
-            stopAudioRecording();
-        }
-    }
-
-    private void checkCameraCount() {
-        CameraManager manager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
-        try {
-            String[] cameraIds = manager.getCameraIdList();
-            if (cameraIds.length > 0) {
-                cameraInfoTextView.setText("Number of cameras: " + cameraIds.length);
-            } else {
-                cameraInfoTextView.setText("Phone has no cameras");
-                btnOpenCamera.setEnabled(false);
-            }
-        } catch (CameraAccessException e) {
-            e.printStackTrace();
-            cameraInfoTextView.setText("Error accessing camera info");
-        }
-    }
-
-    private File createImageFile() throws IOException {
-        String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
-        String imageFileName = "JPEG_" + timeStamp + "_";
-        File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
-        File image = File.createTempFile(imageFileName, ".jpg", storageDir);
-        currentPhotoPath = image.getAbsolutePath();
-        return image;
-    }
-
-    private File createAudioFile() throws IOException {
-        String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
-        String audioFileName = "AUDIO_" + timeStamp + "_";
-        File storageDir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
-        File audio = File.createTempFile(audioFileName, ".m4a", storageDir);
-        currentAudioPath = audio.getAbsolutePath();
-        return audio;
-    }
-
-    private File createVideoFile() throws IOException {
-        String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
-        String videoFileName = "VIDEO_" + timeStamp + "_";
-        File storageDir = getExternalFilesDir(Environment.DIRECTORY_MOVIES);
-        File video = File.createTempFile(videoFileName, ".mp4", storageDir);
-        currentVideoPath = video.getAbsolutePath();
-        return video;
-    }
-
-    private void dispatchTakePictureIntent() {
-        Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-        if (takePictureIntent.resolveActivity(getPackageManager()) != null) {
-            File photoFile = null;
-            try {
-                photoFile = createImageFile();
-            } catch (IOException ex) {
-                Toast.makeText(this, "Error creating file", Toast.LENGTH_SHORT).show();
-            }
-            if (photoFile != null) {
-                Uri photoURI = FileProvider.getUriForFile(this,
-                        "com.example.tp_camera.fileprovider",
-                        photoFile);
-                takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoURI);
-                takePictureLauncher.launch(takePictureIntent);
-            }
-        } else {
-            Toast.makeText(this, "No camera app found", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void dispatchRecordVideoIntent() {
-        Intent takeVideoIntent = new Intent(MediaStore.ACTION_VIDEO_CAPTURE);
-        if (takeVideoIntent.resolveActivity(getPackageManager()) != null) {
-            File videoFile = null;
-            try {
-                videoFile = createVideoFile();
-            } catch (IOException ex) {
-                Toast.makeText(this, "Error creating file", Toast.LENGTH_SHORT).show();
-            }
-            if (videoFile != null) {
-                Uri videoUri = FileProvider.getUriForFile(this,
-                        "com.example.tp_camera.fileprovider",
-                        videoFile);
-                takeVideoIntent.putExtra(MediaStore.EXTRA_OUTPUT, videoUri);
-                takeVideoLauncher.launch(takeVideoIntent);
-            }
-        } else {
-            Toast.makeText(this, "No camera app found", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void startAudioRecording() {
-        File audioFile;
-        try {
-            audioFile = createAudioFile();
-        } catch (IOException ex) {
-            Toast.makeText(this, "Error creating file", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        try {
-            audioRecorder = new MediaRecorder();
-            audioRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
-            audioRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
-            audioRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
-            audioRecorder.setOutputFile(audioFile.getAbsolutePath());
-            audioRecorder.prepare();
-            audioRecorder.start();
-            isRecordingAudio = true;
-            btnRecordAudio.setText("Stop Audio Recording");
-            btnOpenCamera.setEnabled(false);
-            btnRecordVideo.setEnabled(false);
-        } catch (IOException | RuntimeException ex) {
-            if (audioRecorder != null) {
-                audioRecorder.release();
-                audioRecorder = null;
-            }
-            Toast.makeText(this, "Audio recording failed", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void stopAudioRecording() {
-        try {
-            audioRecorder.stop();
-            Toast.makeText(this, "Audio saved to: " + currentAudioPath, Toast.LENGTH_LONG).show();
-        } catch (RuntimeException ex) {
-            Toast.makeText(this, "Audio recording too short", Toast.LENGTH_SHORT).show();
-        } finally {
-            if (audioRecorder != null) {
-                audioRecorder.release();
-                audioRecorder = null;
-            }
-            isRecordingAudio = false;
-            btnRecordAudio.setText("Record Audio");
-            btnOpenCamera.setEnabled(true);
-            btnRecordVideo.setEnabled(true);
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_SUM && resultCode == RESULT_OK && data != null) {
+            int sum = data.getIntExtra("sum", 0);
+            resultText.setText(getString(R.string.result_sum_template, sum));
         }
     }
 }
